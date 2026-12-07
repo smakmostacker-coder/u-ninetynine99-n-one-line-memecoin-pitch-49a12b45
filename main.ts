@@ -34,8 +34,17 @@ if (LINE.includes("\n") || LINE.includes("\r")) {
 if (LINE.trim() !== LINE) {
   throw new Error("entry must not start or end with whitespace");
 }
-// One sentence: exactly one period, at the end.
-if ((LINE.match(/\./g) ?? []).length !== 1 || !LINE.endsWith(".")) {
+// One sentence: exactly one sentence terminator in the whole line, and
+// it must be the final character — a second terminator (a period, an
+// exclamation mark, a question mark, or an ellipsis) anywhere else would
+// split the pitch into two sentences. The "1:1" in the line carries no
+// terminator, so it is unaffected.
+const terminators = LINE.match(/[.!?…]/g) ?? [];
+if (
+  terminators.length !== 1 ||
+  !/[.!?…]$/.test(LINE) ||
+  LINE.slice(0, -1).includes(".")
+) {
   throw new Error("entry must be exactly one sentence");
 }
 // The coin name must be in the pitch, and the pitch must name its backing.
