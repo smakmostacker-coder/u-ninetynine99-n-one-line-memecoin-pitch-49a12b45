@@ -1,0 +1,52 @@
+// One-Line Memecoin Pitch — make.fun bounty u-ninetynine99-n-one-line-memecoin-pitch-49a12b45
+// Writes one original memecoin pitch to /output/entry.txt.
+//
+// $HITSNOOZE: backed 1:1 by the snooze button. The name is the minting
+// mechanism — every alarm you dismiss mints ten — and the whitepaper is
+// just you, asleep. Straight-face pitch, turn in the first half, 116 chars.
+//
+// Deterministic: the same run always writes the same line.
+// No network, no secrets, no input files — the line is authored here.
+
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+
+const LINE =
+  "$HITSNOOZE is backed 1:1 by the snooze button: every alarm you dismiss mints ten, and the whitepaper is you, asleep.";
+
+const MAX_CHARS = 160;
+
+const length = [...LINE].length; // code-point count, as the gate counts characters
+if (length < 1 || length > MAX_CHARS) {
+  throw new Error(
+    `entry line is ${length} characters, must be 1-${MAX_CHARS}`,
+  );
+}
+if (LINE.trim().length === 0) {
+  throw new Error("entry must not be only whitespace");
+}
+if (/[\t\r\n\x00-\x1f]/.test(LINE)) {
+  throw new Error("entry must contain no tabs or control characters");
+}
+if (LINE.includes("\n") || LINE.includes("\r")) {
+  throw new Error("entry must be a single line");
+}
+if (LINE.trim() !== LINE) {
+  throw new Error("entry must not start or end with whitespace");
+}
+// One sentence: exactly one period, at the end.
+if ((LINE.match(/\./g) ?? []).length !== 1 || !LINE.endsWith(".")) {
+  throw new Error("entry must be exactly one sentence");
+}
+// The coin name must be in the pitch, and the pitch must name its backing.
+if (!LINE.includes("$HITSNOOZE")) {
+  throw new Error("entry must name the coin $HITSNOOZE");
+}
+if (!LINE.includes("snooze button")) {
+  throw new Error("entry must name what backs the coin");
+}
+
+const outPath = process.env.OUTPUT_PATH ?? "/output/entry.txt";
+mkdirSync(dirname(outPath), { recursive: true });
+writeFileSync(outPath, LINE, "utf8"); // no trailing newline: file is exactly the line
+console.log(`wrote ${length} chars to ${outPath}`);
