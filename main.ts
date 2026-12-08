@@ -46,6 +46,12 @@ if (terminators.length !== 1 || !/[.!?…]$/.test(LINE) || LINE.slice(0, -1).inc
 if (!LINE.includes("$HITSNOOZE")) {
   throw new Error("entry must name the coin $HITSNOOZE");
 }
+if (LINE.split("$HITSNOOZE").length - 1 !== 1) {
+  throw new Error("entry must name the coin exactly once");
+}
+if (LINE.includes("  ")) {
+  throw new Error("entry must not contain double spaces");
+}
 if (!LINE.includes("snooze button")) {
   throw new Error("entry must name what backs the coin");
 }
